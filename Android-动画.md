@@ -15,12 +15,15 @@ Android Animation 分为 **Property Animation**, **View Animation** 和 **Drawab
 * 属性值经过时间如何变化，也就是变化的函数，可以是：线性变化，加速变化，减速变化等
 * 重复的次数
 * 多长时间变化一次，比如每10秒钟，每分钟等。
+
 ###相关的类
 * ValueAnimator: 这个类记录了动画进行过程中的时间，以及在某个时间，属性值是多少。
 * TimeInterpolator: 是一个 Interface, 继承这个接口的类 描述属性值随着时间变化的函数：线性，减速，加速等。实现类如：AccelerateDecelerateInterpolator
 * TypeEvaluator: 也是一个 Interface, 继承这个接口的类描述了属性值如何计算。实现类如：IntEvaluator
 
 ###如何使用
+可以使用 ValueAnimator, ObjectAnimator，AnimatorSet，ViewPropertyAnimator 或者 XML
+
 ####直接使用ValueAnimator
 创建一个ValueAnimator, 制定初始值，终止值和Duration，然后 start
 
@@ -75,5 +78,34 @@ AnimatorSet可以实现：
     animatorSet.start();
 
 #### 使用 ViewPropertyAnimator
+ValuePropertyAnimator使得同时改变一个对象的多个View属性更加方便，示例，下面的代码同时修改myView的 x 和 y 坐标：
 
+    myView.animate().x(50f).y(100f);
 
+#### 使用 XML 定义动画
+XML 支持以下动画：
+
+* ValueAnimator : <animator>
+* ObjectAnimator : <objectAnimator>
+* AnimatorSet : <set>
+
+下面的例子完成的动画是，先执行第一个set中的动画，然后再执行第二个set中的动画，第一个 set 中包含两个动画，x和y坐标的变化：
+
+    <set android:ordering="sequentially">
+        <set>
+            <objectAnimator
+                android:propertyName="x"
+                android:duration="500"
+                android:valueTo="400"
+                android:valueType="intType"/>
+            <objectAnimator
+                android:propertyName="y"
+                android:duration="500"
+                android:valueTo="300"
+                android:valueType="intType"/>
+        </set>
+        <objectAnimator
+            android:propertyName="alpha"
+            android:duration="500"
+            android:valueTo="1f"/>
+    </set>   
