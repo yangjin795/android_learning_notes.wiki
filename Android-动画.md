@@ -22,3 +22,20 @@ Android Animation 分为 **Property Animation**, **View Animation** 和 **Drawab
 
 ###如何使用
 ####直接使用ValueAnimator
+创建一个ValueAnimator, 制定初始值，终止值和Duration，然后 start
+    ValueAnimator animation = ValueAnimator.ofFloat(0f, 1f);
+    animation.setDuration(1000);
+    animation.start();
+可以看出来，这时，这个动画并没有和任何对象的任何参数关联。需要自己实现ValueAnimator 的 Listener（），监听事件，然后再改变对象的参数值，并刷新，常用的Listener有 ValueAnimator.AnimatorUpdateListener，示例：
+    ValueAnimator va = ValueAnimator.ofInt(0, height);
+    va.setDuration(700);
+    va.setInterpolator(new LinearInterpolator());
+    va.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+        public void onAnimationUpdate(ValueAnimator animation) {
+            Integer value = (Integer) animation.getAnimatedValue();
+            v.getLayoutParams().height = value.intValue();
+            v.requestLayout();
+        }
+    });
+    va.start()
+
