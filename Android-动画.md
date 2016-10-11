@@ -23,10 +23,13 @@ Android Animation 分为 **Property Animation**, **View Animation** 和 **Drawab
 ###如何使用
 ####直接使用ValueAnimator
 创建一个ValueAnimator, 制定初始值，终止值和Duration，然后 start
+
     ValueAnimator animation = ValueAnimator.ofFloat(0f, 1f);
     animation.setDuration(1000);
     animation.start();
+
 可以看出来，这时，这个动画并没有和任何对象的任何参数关联。需要自己实现ValueAnimator 的 Listener（），监听事件，然后再改变对象的参数值，并刷新，常用的Listener有 ValueAnimator.AnimatorUpdateListener，示例：
+
     ValueAnimator va = ValueAnimator.ofInt(0, height);
     va.setDuration(700);
     va.setInterpolator(new LinearInterpolator());
@@ -38,4 +41,39 @@ Android Animation 分为 **Property Animation**, **View Animation** 和 **Drawab
         }
     });
     va.start()
+
+#### 使用ObjectAnimator
+ObjectAnimator 可以直接将 动画和 对象的属性关联起来：
+
+    ObjectAnimator anim = ObjectAnimator.ofFloat(foo, "alpha", 0f, 1f);
+    anim.setDuration(1000);
+    anim.start();
+
+ObjectAnimator会调用对象的 Setter方法来set行的value，如果setter 函数没有实现刷新屏幕的操作，则还是需要自己去实现Listener来刷新屏幕。
+
+#### 使用 AnimatorSet 同时执行多个动画
+AnimatorSet可以实现：
+* Set内部动画的先后顺序
+* Set内部动画同时执行
+* Set之间的先后顺序
+
+如下面的示例：
+1. 先执行 bounceAnim
+2. 再同时执行 squashAnim1，squashAnim2，stretchAnim1
+3. 执行 bounceBackAnim
+4. 最后执行 fadeAnim
+
+    AnimatorSet bouncer = new AnimatorSet();
+    bouncer.play(bounceAnim).before(squashAnim1);
+    bouncer.play(squashAnim1).with(squashAnim2);
+    bouncer.play(squashAnim1).with(stretchAnim1);
+    bouncer.play(bounceBackAnim).after(stretchAnim1);
+    ValueAnimator fadeAnim = ObjectAnimator.ofFloat(newBall, "alpha", 1f, 0f);
+    fadeAnim.setDuration(250);
+    AnimatorSet animatorSet = new AnimatorSet();
+    animatorSet.play(bouncer).before(fadeAnim);
+    animatorSet.start();
+
+#### 使用 ViewPropertyAnimator
+
 
